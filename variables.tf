@@ -25,6 +25,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.static_web_app_custom_domains : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.static_web_app_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.static_web_app_custom_domains : (
         length(v.domain_name) > 0
       )
     ])
@@ -36,8 +44,7 @@ EOT
         contains(["dns-txt-token", "cname-delegation"], v.validation_type)
       )
     ])
-    error_message = "must be one of: dns-txt-token, cname-delegation"
+    error_message = "must be one of: \"dns-txt-token\", \"cname-delegation\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
